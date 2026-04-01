@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Council Incident Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  margin: 0;
+}
+
+.header {
+  background: #1f2937;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+
+.container {
+  width: 90%;
+  margin: auto;
+}
+
+.cards {
+  display: flex;
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.card {
+  flex: 1;
+  padding: 20px;
+  border-radius: 10px;
+  color: white;
+  text-align: center;
+}
+
+.total { background: #3b82f6; }
+.open { background: #ef4444; }
+.resolved { background: #22c55e; }
+
+.section {
+  background: white;
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 10px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h1>🏙️ Council Incident Dashboard</h1>
+  <p id="lastUpdated"></p>
+</div>
+
+<div class="container">
+
+  <div class="cards">
+    <div class="card total">
+      <h3>Total</h3>
+      <h2 id="total"></h2>
+    </div>
+
+    <div class="card open">
+      <h3>Open</h3>
+      <h2 id="open"></h2>
+    </div>
+
+    <div class="card resolved">
+      <h3>Resolved</h3>
+      <h2 id="resolved"></h2>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3>Incidents by Category</h3>
+    <canvas id="categoryChart"></canvas>
+  </div>
+
+  <div class="section">
+    <h3>Recent Records</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Suburb</th>
+          <th>Category</th>
+          <th>Status</th>
+          <th>Priority</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+fetch("dashboard.json")
+.then(res => res.json())
+.then(data => {
+
+  document.getElementById("lastUpdated").innerText =
+    "Last Updated: " + data.lastUpdated;
+
+  document.getElementById("total").innerText =
+    data.metrics.totalIncidents;
+
+  document.getElementById("open").innerText =
+    data.metrics.openIncidents;
+
+  document.getElementById("resolved").innerText =
+    data.metrics.resolvedIncidents;
+
+  // Chart
+  new Chart(document.getElementById("categoryChart"), {
+    type: "bar",
+    data: {
+      labels: data.byCategory.map(x => x.category),
+      datasets: [{
+        label: "Incidents",
+        data: data.byCategory.map(x => x.count)
+      }]
+    }
+  });
+
+  // Table
+  let rows = "";
+  data.recentRecords.forEach(r => {
+    rows += `<tr>
+      <td>${r.incident_id}</td>
+      <td>${r.suburb}</td>
+      <td>${r.category}</td>
+      <td>${r.status}</td>
+      <td>${r.priority}</td>
+    </tr>`;
+  });
+
+  document.getElementById("tableBody").innerHTML = rows;
+
+});
+</script>
+
+</body>
+</html>
